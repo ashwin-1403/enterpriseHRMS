@@ -1,0 +1,59 @@
+@model ApplyLeaveCommand
+@{
+    ViewData["Title"] = "Apply for Leave";
+    var balances = (IReadOnlyList<LeaveBalanceDto>)ViewData["Balances"]!;
+    var leaveTypes = (IEnumerable<SelectListItem>)ViewData["LeaveTypes"]!;
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Apply" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="LeaveTypeId" class="form-label">Leave type *</label>
+                        <select asp-for="LeaveTypeId" class="form-select" asp-items="leaveTypes">
+                            <option value="">— Select —</option>
+                        </select>
+                        <span asp-validation-for="LeaveTypeId" class="text-danger small"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="StartDate" class="form-label">From *</label>
+                            <input asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EndDate" class="form-label">To *</label>
+                            <input asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Reason" class="form-label">Reason *</label>
+                        <textarea asp-for="Reason" class="form-control" rows="3" maxlength="500"></textarea>
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+                    <p class="small text-muted"><i class="bi bi-info-circle"></i> Weekends and company holidays are not counted. Your request goes to your reporting manager (or HR) for approval.</p>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Submit request</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Your available balance</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var b in balances)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@b.LeaveTypeName</span>
+                        <span><b>@b.Available</b> <span class="text-muted small">of @b.Allocated</span></span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

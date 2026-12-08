@@ -1,0 +1,65 @@
+:root {
+    --sidebar-width: 250px;
+    --sidebar-bg: #16213e;
+    --sidebar-fg: #c8cfe0;
+    --accent: #0d6efd;
+}
+
+body { background: #f4f6fa; font-size: 0.95rem; }
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-fg);
+    padding: 1rem 0.75rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+.sidebar .brand {
+    display: flex; align-items: center; gap: 0.5rem;
+    color: #fff; font-weight: 600; font-size: 1.1rem;
+    text-decoration: none; padding: 0.25rem 0.75rem 1rem;
+}
+.sidebar .nav-section {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #7f8aa8; margin: 1rem 0.75rem 0.25rem;
+}
+.sidebar .nav-link {
+    color: var(--sidebar-fg); border-radius: 6px;
+    padding: 0.45rem 0.75rem; display: flex; gap: 0.6rem; align-items: center;
+}
+.sidebar .nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.sidebar .nav-link.active { background: var(--accent); color: #fff; }
+.sidebar .nav-link.disabled { color: #5c6684; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+    background: #fff; border-bottom: 1px solid #e3e7ef;
+    padding: 0.85rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.content { padding: 1.5rem; }
+
+.card { border: 1px solid #e3e7ef; border-radius: 10px; }
+.card-header { border-bottom: 1px solid #e3e7ef; }
+
+.stat-card .stat-label { font-size: 0.8rem; color: #6c757d; }
+.stat-card .stat-value { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+.stat-card .stat-sub { font-size: 0.8rem; color: #6c757d; }
+
+.auth-shell {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+    padding: 1rem;
+}
+.auth-card { width: 100%; max-width: 420px; border-radius: 14px; }
+
+@media (max-width: 768px) {
+    .app-shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+}

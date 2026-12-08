@@ -1,0 +1,76 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxHeadcount = Math.Max(1, Model.HeadcountByDepartment.DefaultIfEmpty().Max(d => d?.Headcount ?? 0));
+}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Active employees</div>
+            <div class="stat-value">@Model.ActiveEmployees</div>
+            <div class="stat-sub">of @Model.TotalEmployees on record</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">On leave today</div>
+            <div class="stat-value">@Model.OnLeaveToday</div>
+            <div class="stat-sub">approved leave</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Awaiting your approval</div>
+            <div class="stat-value">@Model.PendingApprovals</div>
+            <div class="stat-sub">
+                @if (Model.PendingApprovals > 0)
+                {
+                    <a asp-controller="Leave" asp-action="Approvals">Review now →</a>
+                }
+                else { <span>all caught up</span> }
+            </div>
+        </div></div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">New joiners this month</div>
+            <div class="stat-value">@Model.NewJoinersThisMonth</div>
+            <div class="stat-sub">across @Model.Departments departments</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Headcount by department</div>
+            <div class="card-body">
+                @foreach (var d in Model.HeadcountByDepartment)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@d.Department</span><span class="fw-semibold">@d.Headcount</span>
+                        </div>
+                        <div class="progress" style="height: 8px" role="img" aria-label="@d.Department: @d.Headcount employees">
+                            <div class="progress-bar" style="width: @(d.Headcount * 100 / maxHeadcount)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Quick actions</div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action" asp-controller="Leave" asp-action="Apply"><i class="bi bi-calendar-plus me-2"></i>Apply for leave</a>
+                <a class="list-group-item list-group-item-action" asp-controller="Leave" asp-action="Index"><i class="bi bi-calendar-check me-2"></i>View my leave balance</a>
+                <a class="list-group-item list-group-item-action" asp-controller="Employees" asp-action="Index"><i class="bi bi-people me-2"></i>Search employee directory</a>
+                @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HRManager))
+                {
+                    <a class="list-group-item list-group-item-action" asp-controller="Employees" asp-action="Create"><i class="bi bi-person-plus me-2"></i>Onboard a new employee</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

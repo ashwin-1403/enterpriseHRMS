@@ -1,0 +1,11 @@
+---
+description: Domain entity conventions
+globs: ["src/Hrms.Domain/**"]
+alwaysApply: false
+---
+- Entities have `private set` properties and a private parameterless ctor for EF. State changes go through methods (`Approve`, `Reject`, `Cancel`, `Consume`, `Restore`, `Deactivate`, `UpdateProfile`).
+- Every invariant that only needs the entity's own data is checked inside the entity and throws `DomainException`.
+- Business entities inherit `AuditableEntity`. Don't set audit fields or `IsDeleted` by hand — `AuditableEntityInterceptor` does it.
+- Leave days are `decimal` (half days are coming in Phase 1.1). Dates are `DateOnly`; timestamps are UTC `DateTime` named `*Utc`.
+- Pure calculations (`WorkingDayCalculator`, `LeavePolicy`) are static and unit-tested with edge cases (weekends, holidays, year boundaries).
+- LeaveRequest state machine: Pending → Approved | Rejected | Cancelled, Approved → Cancelled only before StartDate. Don't add transitions without updating the diagram in `docs/MODULE_SPECIFICATION.md`.

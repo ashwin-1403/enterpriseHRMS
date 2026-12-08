@@ -1,0 +1,12 @@
+---
+description: C# style for all projects
+globs: ["**/*.cs"]
+alwaysApply: false
+---
+- C# 12, nullable enabled, file-scoped namespaces, `.editorconfig` is the source of truth.
+- Prefer primary constructors for DI (`internal sealed class XHandler(IApplicationDbContext db, ...)`).
+- Handlers, validators and EF configurations are `internal sealed`. Commands, queries and DTOs are `public`.
+- DTOs are positional `record`s. Commands bound from MVC forms are classes with `{ get; set; }` so model binding works.
+- Async all the way, pass the `CancellationToken` through, name it `ct`.
+- Throw `DomainException` for broken business rules, `NotFoundException` / `ForbiddenAccessException` / `ValidationException` from Application. Don't return error codes or nulls for these.
+- No `#region`. Comments explain *why*, not what.

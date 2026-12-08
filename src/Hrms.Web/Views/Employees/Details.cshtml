@@ -1,0 +1,105 @@
+@model EmployeeDetailsViewModel
+@{
+    var e = Model.Employee;
+    ViewData["Title"] = e.FullName;
+    var canManage = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.HRManager);
+    var isInactive = e.Status == EmploymentStatus.Inactive;
+}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="h4 mb-1">@e.FullName <span class="badge @DisplayHelpers.BadgeClass(e.Status) align-middle fs-6">@DisplayHelpers.Humanize(e.Status)</span></h2>
+        <div class="text-muted">@e.Designation · @e.DepartmentName · <span class="font-monospace">@e.EmployeeCode</span></div>
+    </div>
+    @if (canManage && !isInactive)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@e.Id"><i class="bi bi-pencil"></i> Edit</a>
+            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deactivateModal"><i class="bi bi-person-x"></i> Deactivate</button>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Profile</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted fw-normal">Email</dt><dd class="col-7">@e.Email</dd>
+                    <dt class="col-5 text-muted fw-normal">Phone</dt><dd class="col-7">@(e.Phone ?? "—")</dd>
+                    <dt class="col-5 text-muted fw-normal">Date of birth</dt><dd class="col-7">@(e.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt class="col-5 text-muted fw-normal">Gender</dt><dd class="col-7">@(e.Gender is { } g ? DisplayHelpers.Humanize(g) : "—")</dd>
+                    <dt class="col-5 text-muted fw-normal">Employment type</dt><dd class="col-7">@DisplayHelpers.Humanize(e.EmploymentType)</dd>
+                    <dt class="col-5 text-muted fw-normal">Date of joining</dt><dd class="col-7">@e.DateOfJoining.ToString("dd MMM yyyy")</dd>
+                    @if (e.DateOfExit is { } exit)
+                    {
+                        <dt class="col-5 text-muted fw-normal">Date of exit</dt><dd class="col-7">@exit.ToString("dd MMM yyyy")</dd>
+                    }
+                    <dt class="col-5 text-muted fw-normal">Reports to</dt>
+                    <dd class="col-7">
+                        @if (e.ManagerId is { } mid)
+                        {
+                            <a asp-action="Details" asp-route-id="@mid">@e.ManagerName</a>
+                        }
+                        else { <span>—</span> }
+                    </dd>
+                    <dt class="col-5 text-muted fw-normal">System login</dt><dd class="col-7">@(e.HasLoginAccount ? "Yes" : "Not provisioned")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header bg-white fw-semibold">Direct reports (@e.DirectReports.Count)</div>
+            <ul class="list-group list-group-flush">
+                @if (e.DirectReports.Count == 0)
+                {
+                    <li class="list-group-item text-muted small">No direct reports.</li>
+                }
+                @foreach (var d in e.DirectReports)
+                {
+                    <li class="list-group-item d-flex justify-content-between small">
+                        <a asp-action="Details" asp-route-id="@d.Id">@d.FullName</a>
+                        <span class="text-muted">@d.Designation</span>
+                    </li>
+                }
+            </ul>
+        </div>
+        @if (Model.LeaveBalances is { } balances)
+        {
+            <div class="card">
+                <div class="card-header bg-white fw-semibold">Leave balance (@DateTime.Today.Year)</div>
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Type</th><th class="text-end">Allocated</th><th class="text-end">Used</th><th class="text-end">Pending</th><th class="text-end">Available</th></tr></thead>
+                    <tbody>
+                    @foreach (var b in balances)
+                    {
+                        <tr><td>@b.LeaveTypeName</td><td class="text-end">@b.Allocated</td><td class="text-end">@b.Used</td><td class="text-end">@b.Pending</td><td class="text-end fw-semibold">@b.Available</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (canManage && !isInactive)
+{
+    <div class="modal fade" id="deactivateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" asp-action="Deactivate" method="post">
+                <div class="modal-header"><h5 class="modal-title">Deactivate @e.FullName</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="Id" value="@e.Id" />
+                    <label class="form-label" for="ExitDate">Last working day</label>
+                    <input class="form-control" type="date" id="ExitDate" name="ExitDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    <p class="small text-muted mt-2 mb-0">The employee will be marked inactive and any pending leave requests will be withdrawn. The record is retained for audit.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Deactivate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

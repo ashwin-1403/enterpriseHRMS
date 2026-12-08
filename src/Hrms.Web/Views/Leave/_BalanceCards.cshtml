@@ -1,0 +1,19 @@
+@model IReadOnlyList<LeaveBalanceDto>
+<div class="row g-3">
+    @foreach (var b in Model)
+    {
+        var pct = b.Allocated == 0 ? 0 : (int)Math.Round((b.Used + b.Pending) * 100 / b.Allocated);
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">@b.LeaveTypeName @if (!b.IsPaid) { <span class="badge text-bg-light border">unpaid</span> }</div>
+                    <div class="stat-value">@b.Available <span class="fs-6 fw-normal text-muted">/ @b.Allocated days</span></div>
+                    <div class="progress my-2" style="height: 6px" role="img" aria-label="@pct% used or pending">
+                        <div class="progress-bar" style="width: @pct%"></div>
+                    </div>
+                    <div class="stat-sub">@b.Used used · @b.Pending pending</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

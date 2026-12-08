@@ -1,0 +1,12 @@
+---
+description: How to write and run tests
+globs: ["tests/**"]
+alwaysApply: false
+---
+- xUnit with plain `Assert` (no FluentAssertions — v8 is commercial). Test names read as sentences: `Cancelling_approved_leave_restores_balance`.
+- Domain tests construct entities directly, no database.
+- Application tests use `TestHarness`: the real MediatR pipeline + a fresh InMemory database per test, `FakeClock` fixed to Monday 7 Dec 2026, `FakeCurrentUser`. Switch users with `SignInAs(employee, roles...)`.
+- Pick test dates relative to the fake clock and inside the same year (balances are seeded for 2026 only).
+- Fakes over mocking libraries.
+- A bug fix starts with a failing test that reproduces it.
+- Run: `dotnet test`. The count in README / MODULE_SPECIFICATION ("46 tests") should be updated when it changes.

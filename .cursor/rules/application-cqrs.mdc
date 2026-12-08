@@ -1,0 +1,12 @@
+---
+description: How to add a use case (command/query) in the Application layer
+globs: ["src/Hrms.Application/**"]
+alwaysApply: false
+---
+- One use case per file under `Features/<Module>/Commands` or `Queries`: request + validator + handler together (vertical slice). See `Features/Leave/Commands/ApplyLeave.cs` as the template.
+- Validators are picked up automatically (`AddValidatorsFromAssembly(..., includeInternalTypes: true)`) and run in `ValidationBehavior` before the handler. Don't call validators manually.
+- Input-shape checks go in the validator. Checks that need loaded entities go in the handler or entity.
+- Data-level authorisation lives in the handler (e.g. "is the reviewer the applicant's reporting manager?"), on top of the controller policy. Use `db.GetCurrentEmployeeAsync(currentUser, ct)` to resolve the signed-in employee.
+- Queries use `AsNoTracking()` and project to DTOs in the query (`Select`), not after `ToListAsync`. Reuse `LeaveProjections.ToDto`.
+- Paging goes through `PagedResult<T>.CreateAsync` (page size capped at 100).
+- Changes that must happen together (approve + deduct balance) are saved with a single `SaveChangesAsync`.

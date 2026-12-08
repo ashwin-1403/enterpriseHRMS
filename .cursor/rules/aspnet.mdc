@@ -1,0 +1,12 @@
+---
+description: ASP.NET Core MVC and API conventions for Hrms.Web
+globs: ["src/Hrms.Web/**"]
+alwaysApply: false
+---
+- MVC controllers inherit `AppController` (antiforgery, `MvcExceptionFilter`, hidden from Swagger). Use `Mediator.Send(...)`.
+- POST-redirect-GET for every form. On POST catch `ValidationException` → `AddErrors(ex)` and `DomainException` → `ModelState` error, then re-render the view. Success → `FlashSuccess(...)` + redirect.
+- Every page needs sign-in (fallback policy). Use `[AllowAnonymous]` only for login and error pages. Role checks use `Policies.ManageEmployees` / `Policies.ApproveLeave`, not raw role strings.
+- API controllers: `[ApiController]`, route `api/v1/<resource>`, inject `ISender`, return DTOs. Don't catch exceptions — `GlobalExceptionHandler` turns them into ProblemDetails (400/403/404/422/500).
+- Views: Bootstrap 5 + bootstrap-icons from CDN, no npm build. Date inputs use `type="date" asp-format="{0:yyyy-MM-dd}"`.
+- Don't put casts with quotes inside tag-helper attributes (`asp-items="(..)ViewData["X"]"` breaks Razor) — assign to a local in the `@{ }` block first.
+- Hide UI the user can't use (check roles in the view), but always enforce on the server too.

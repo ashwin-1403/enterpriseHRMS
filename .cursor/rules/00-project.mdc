@@ -1,0 +1,28 @@
+---
+description: Enterprise HRMS architecture and ground rules. Always applied.
+alwaysApply: true
+---
+# Enterprise HRMS
+
+Enterprise HR management system. This repo is the Phase 1 client review build: Employee Management + Leave Management.
+The other 10 modules (attendance, payroll, recruitment...) are roadmap only — see `docs/PROJECT_OVERVIEW.md`. Don't scaffold them unless asked.
+
+## Layout (Clean Architecture, dependencies point inwards)
+- `src/Hrms.Domain` — entities, enums, domain services. No package references, ever.
+- `src/Hrms.Application` — CQRS use cases (MediatR 12), FluentValidation validators, DTOs, interfaces. Depends on Domain only.
+- `src/Hrms.Infrastructure` — EF Core `ApplicationDbContext`, configurations, migrations, Identity, `DbInitializer` seed.
+- `src/Hrms.Web` — MVC controllers + Razor views, `[ApiController]`s under `Controllers/Api`, `Program.cs` composition root.
+- `tests/Hrms.UnitTests` — xUnit, domain tests + full MediatR pipeline tests.
+
+## Rules
+- Target is net8.0 (client requirement). Shared settings live in `Directory.Build.props`; don't set TargetFramework per project.
+- NuGet versions only in `Directory.Packages.props` (central package management). `PackageReference` has no Version attribute.
+- Stay on MediatR 12.x and FluentValidation 11.x. MediatR 13+ and AutoMapper 15+ are commercial licences — don't upgrade or add them. Map DTOs by hand.
+- New business behaviour goes in Domain/Application with a test. Controllers only translate HTTP to a command/query.
+- Business rules referenced in code/tests use the IDs from `docs/MODULE_SPECIFICATION.md` (EM-R*, LM-R*). If you add or change a rule, update that doc too.
+- Never hard-code "today": use `IDateTimeProvider`. Never read the user from HttpContext outside Web: use `ICurrentUserService`.
+- Before finishing: `dotnet build` with 0 warnings and `dotnet test` green.
+
+## Context
+- Procedures: `.cursor/skills/` — add-use-case, add-module, ef-migration, leave-policy-change, verify-app, code-review.
+- Internal notes: `.cursor/docs/` — glossary, decisions (ADRs), gotchas, roadmap-backlog, prompts. Check `gotchas.md` before debugging anything odd.

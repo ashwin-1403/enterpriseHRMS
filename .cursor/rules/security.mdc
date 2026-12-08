@@ -1,0 +1,10 @@
+---
+description: Security and privacy rules for HR data. Always applied.
+alwaysApply: true
+---
+- HR data is personal data. Leave balances and personal details of others are visible only to HR, Admin or the employee's manager — enforce in the handler, not just the view.
+- Nobody approves their own leave. Keep the self-review check in the domain.
+- No secrets in the repo. Connection strings for real environments come from User Secrets / env vars / Key Vault. The docker-compose SA password is local-demo only.
+- Never log passwords, tokens or full personal records. Log ids and emails at most.
+- Don't weaken Identity options (password policy, lockout) or remove antiforgery to make something work.
+- Error responses to API clients never include stack traces; 500s return a generic message plus traceId.

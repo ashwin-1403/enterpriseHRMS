@@ -1,0 +1,67 @@
+@model EmployeeCommandBase
+@* Fields shared by Create and Edit. *@
+@{
+    var departments = (IEnumerable<SelectListItem>)ViewData["Departments"]!;
+    var managers = (IEnumerable<SelectListItem>)ViewData["Managers"]!;
+}
+<h2 class="h6 text-uppercase text-muted mb-3">Personal details</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label asp-for="FirstName" class="form-label">First name *</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LastName" class="form-label">Last name *</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label">Work email *</label>
+        <input asp-for="Email" type="email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label">Phone</label>
+        <input asp-for="Phone" class="form-control" placeholder="+91 98765 43210" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DateOfBirth" class="form-label">Date of birth</label>
+        <input asp-for="DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Gender" class="form-label">Gender</label>
+        <select asp-for="Gender" class="form-select" asp-items="Html.GetEnumSelectList<Gender>()">
+            <option value="">— Select —</option>
+        </select>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mb-3">Job details</h2>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="DepartmentId" class="form-label">Department *</label>
+        <select asp-for="DepartmentId" class="form-select" asp-items="departments">
+            <option value="">— Select —</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Designation" class="form-label">Designation *</label>
+        <input asp-for="Designation" class="form-control" />
+        <span asp-validation-for="Designation" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EmploymentType" class="form-label">Employment type *</label>
+        <select asp-for="EmploymentType" class="form-select" asp-items="Html.GetEnumSelectList<EmploymentType>()"></select>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ManagerId" class="form-label">Reporting manager</label>
+        <select asp-for="ManagerId" class="form-select" asp-items="managers">
+            <option value="">— None —</option>
+        </select>
+        <span asp-validation-for="ManagerId" class="text-danger small"></span>
+    </div>
+</div>

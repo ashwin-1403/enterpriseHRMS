@@ -1,0 +1,12 @@
+---
+description: EF Core, migrations and seed data
+globs: ["src/Hrms.Infrastructure/**"]
+alwaysApply: false
+---
+- Mapping goes in an `IEntityTypeConfiguration<T>` in `Persistence/Configurations`, never data annotations on entities.
+- Business tables in schema `hr`, Identity tables in `identity`. Enums stored as strings. Day values `HasPrecision(5, 1)`.
+- Soft delete is a global query filter on every `AuditableEntity`. Use `IgnoreQueryFilters()` only when you really need deleted rows (e.g. employee code generation).
+- Schema change = new migration, never edit a migration that has been pushed:
+  `dotnet ef migrations add <Name> --project src/Hrms.Infrastructure --startup-project src/Hrms.Web --output-dir Persistence/Migrations`
+- Code must also work on the InMemory provider (demo mode + tests): no raw SQL, no SQL Server-only functions in queries.
+- `DbInitializer.SeedAsync` must stay idempotent. Demo credentials are documented in README — keep them in sync.
